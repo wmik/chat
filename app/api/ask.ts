@@ -38,6 +38,8 @@ export async function ask({ request, params }: ActionFunctionArgs) {
     ]
   );
 
+  let uploadJobs = [];
+
   for (let file of files) {
     if (file.size <= 0) {
       continue;
@@ -47,21 +49,24 @@ export async function ask({ request, params }: ActionFunctionArgs) {
     let parser = parsers[file?.type];
     let docs = await parser?.(file as any);
 
-    try {
-      let ingestResult = await ingestDocuments(docs, thread_id);
-      console.log('ingest', ingestResult);
-    } catch (err: any) {
-      errors.push(err.message);
+    uploadJobs.push(ingestDocuments(docs, thread_id));
+  }
 
-      return {
-        data: null,
-        errors,
-        metadata: {
-          action: 'ask',
-          timestamp: new Date().toISOString()
-        }
-      };
-    }
+  let uploads;
+
+  try {
+    uploads = await Promise.all(uploadJobs);
+  } catch (err: any) {
+    errors.push(err.message);
+
+    return {
+      data: null,
+      errors,
+      metadata: {
+        action: 'ask',
+        timestamp: new Date().toISOString()
+      }
+    };
   }
 
   let task = await tasks.trigger<typeof askTask>('ask', {

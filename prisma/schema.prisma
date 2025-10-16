@@ -32,6 +32,7 @@ model accounts {
   memberships    memberships[]
   threads        threads[]
   sessions       sessions[]
+  uploads        uploads[]
 }
 
 model organizations {
@@ -45,6 +46,7 @@ model organizations {
   memberships memberships[]
   threads     threads[]
   sessions    sessions[]
+  uploads     uploads[]
 }
 
 model memberships {
@@ -76,6 +78,33 @@ model sessions {
   organization organizations @relation(fields: [organization_id], references: [id], onDelete: Cascade)
 }
 
+model uploads {
+  id              String        @id @default(uuid())
+  custom          Json?         @default("{}")
+  account_id      String
+  organization_id String
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  deleted_at      DateTime?
+  documents       documents[]
+  attachments     attachments[]
+
+  account      accounts      @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  organization organizations @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+}
+
+model documents {
+  id              String    @id @default(uuid())
+  custom          Json?     @default("{}")
+  upload_id       String
+  organization_id String
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  deleted_at      DateTime?
+
+  upload uploads @relation(fields: [upload_id], references: [id], onDelete: Cascade)
+}
+
 model threads {
   id              String     @id @default(uuid())
   title           String?
@@ -92,15 +121,30 @@ model threads {
 }
 
 model messages {
-  id         String    @id @default(uuid())
-  author     String
-  content    String
-  reaction   String?
-  thread_id  String
+  id          String        @id @default(uuid())
+  author      String
+  content     String
+  reaction    String?
+  thread_id   String
+  custom      Json?         @default("{}")
+  created_at  DateTime      @default(now())
+  updated_at  DateTime      @updatedAt
+  deleted_at  DateTime?
+  attachments attachments[]
+
+  thread threads @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+}
+
+model attachments {
+  upload_id  String
+  message_id String
   custom     Json?     @default("{}")
   created_at DateTime  @default(now())
   updated_at DateTime  @updatedAt
   deleted_at DateTime?
 
-  thread threads @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+  upload  uploads  @relation(fields: [upload_id], references: [id], onDelete: Cascade)
+  message messages @relation(fields: [message_id], references: [id], onDelete: Cascade)
+
+  @@id([upload_id, message_id])
 }
