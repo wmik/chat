@@ -1,4 +1,4 @@
-import { logger, task } from '@trigger.dev/sdk/v3';
+import { task } from '@trigger.dev/sdk/v3';
 import { upsertThread } from '~/database/threads.server';
 import { queryWithStreaming } from '~/llm.server';
 
@@ -6,7 +6,7 @@ type AskPayload = {
   account?: string;
   organization?: string;
   thread?: string;
-  query: string;
+  message: string;
 };
 
 export const askTask = task({
@@ -16,7 +16,7 @@ export const askTask = task({
   run: async (payload: AskPayload, { ctx }) => {
     let result = await queryWithStreaming(
       payload?.thread as string,
-      payload?.query
+      payload?.message
     );
 
     if (result?.answer) {

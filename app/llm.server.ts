@@ -24,10 +24,7 @@ function getStore(collectionName: string) {
   //   openAIApiKey: process.env.OPENAI_API_KEY
   // });
   let embeddings = new OllamaEmbeddings({
-    model: 'nomic-embed-text',
-    requestOptions: {
-      keepAlive: '10m'
-    }
+    model: 'nomic-embed-text'
   });
 
   return new MemoryVectorStore(embeddings);
@@ -101,12 +98,18 @@ Answer:`
 
   let context = sources.map(doc => doc.pageContent).join('\n\n');
 
-  let chain = RunnableSequence.from([prompt, llm, new StringOutputParser()]);
+  let chain = RunnableSequence.from([
+    /* prompt, */ llm,
+    new StringOutputParser()
+  ]);
 
-  let stream = await chain.stream({
+  let stream = await chain.stream(
+    /* {
     question,
     context
-  });
+  } */
+    question
+  );
 
   let answer = '';
 

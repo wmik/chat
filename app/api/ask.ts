@@ -77,7 +77,7 @@ export async function ask({ request, params }: ActionFunctionArgs) {
     account: session?.account_id,
     organization: session?.organization_id,
     thread: thread?.id,
-    query
+    message: query
   });
 
   return {
