@@ -48,16 +48,7 @@ export async function ask({ request, params }: ActionFunctionArgs) {
     let docs = await parser?.(file as any);
 
     try {
-      let ingestResult = await ingestDocuments(
-        docs?.map((doc, idx) => ({
-          ...doc,
-          metadata: {
-            original: JSON.stringify(doc?.metadata),
-            source: `${source} [Page ${idx + 1}]`
-          }
-        })),
-        thread_id
-      );
+      let ingestResult = await ingestDocuments(docs, thread_id);
       console.log('ingest', ingestResult);
     } catch (err: any) {
       errors.push(err.message);
